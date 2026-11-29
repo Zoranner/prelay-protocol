@@ -9,6 +9,10 @@ pub struct CreateIdentityRequest {
     pub account_sid: String,
     pub credential: String,
     pub display_name: Option<String>,
+    /// 客户端计算机加入的 Windows 域；未加入域或无法读取时为 `None`。
+    ///
+    /// 旧版客户端不发送该字段，服务端按未上报处理。
+    pub computer_domain: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

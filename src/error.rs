@@ -33,6 +33,7 @@ stable_error_codes! {
     #[doc = "新增码只需在列表中增加一行；枚举变体、稳定字符串和 `ALL` 会同时生成。"]
     pub enum ProtocolErrorCode {
         IdentityAlreadyRegistered => "identity_already_registered",
+        ComputerDomainNotAllowed => "computer_domain_not_allowed",
         ClientUpdateUnavailable => "client_update_unavailable",
         ExtensionCatalogUnavailable => "extension_catalog_unavailable",
         ExtensionContentInvalid => "extension_content_invalid",

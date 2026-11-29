@@ -158,6 +158,7 @@ fn management_requests_round_trip_without_client_identity_id() {
         account_sid: "S-1-5-21-100".into(),
         credential: "client-generated-credential".into(),
         display_name: Some("Ada Lovelace".into()),
+        computer_domain: Some("corp.example.com".into()),
     };
     let provider = CreateProviderRequest {
         name: "DeepSeek".into(),
@@ -401,6 +402,7 @@ fn identity_credential_dtos_round_trip_without_server_issued_secret() {
         account_sid: "S-1-5-21-100".into(),
         credential: "client-generated-credential".into(),
         display_name: None,
+        computer_domain: None,
     };
     let rotate = RotateCredentialRequest {
         new_credential: "next-client-credential".into(),
@@ -421,6 +423,27 @@ fn identity_credential_dtos_round_trip_without_server_issued_secret() {
     .unwrap()
     .get("credential")
     .is_none());
+}
+
+#[test]
+fn identity_registration_tolerates_clients_without_a_computer_domain() {
+    let request: CreateIdentityRequest = serde_json::from_value(serde_json::json!({
+        "machine_id": "machine-a",
+        "account_sid": "S-1-5-21-100",
+        "credential": "client-generated-credential",
+        "display_name": null
+    }))
+    .expect("older clients do not report a computer domain");
+
+    assert_eq!(request.computer_domain, None);
+    assert_eq!(
+        serde_json::to_value(CreateIdentityRequest {
+            computer_domain: Some("corp.example.com".into()),
+            ..request
+        })
+        .unwrap()["computer_domain"],
+        "corp.example.com"
+    );
 }
 
 #[test]
