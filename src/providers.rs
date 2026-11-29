@@ -308,6 +308,7 @@ pub enum QuotaErrorCode {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct QuotaError {
     pub code: QuotaErrorCode,
+    /// 供应商额度读数的诊断信息；客户端按 `code` 出文案，不直接展示。
     pub message: String,
 }
 

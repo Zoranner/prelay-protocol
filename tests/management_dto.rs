@@ -8,10 +8,10 @@ use prelay_protocol::{
     },
 };
 use prelay_protocol::{
-    CatalogImageGenerationModelResponse, CatalogLanguageModelResponse, CatalogProviderResponse,
-    CreateEndpointRequest, CreateIdentityRequest, CreateIdentityResponse, CreateProviderRequest,
-    EndpointModelInput, EndpointResponse, ProtocolErrorCode, ProviderAuthScheme,
-    ProviderCapabilityOverrides, ProviderCatalogResponse, ProviderCredential,
+    ActivityErrorCode, CatalogImageGenerationModelResponse, CatalogLanguageModelResponse,
+    CatalogProviderResponse, CreateEndpointRequest, CreateIdentityRequest, CreateIdentityResponse,
+    CreateProviderRequest, EndpointModelInput, EndpointResponse, ProtocolErrorCode,
+    ProviderAuthScheme, ProviderCapabilityOverrides, ProviderCatalogResponse, ProviderCredential,
     ProviderOperationResponse, ProviderProtocol, ProviderProtocolBaseUrl, ProviderProtocolBaseUrls,
     ProviderQuota, ProviderQuotaMode, ProviderQuotaResponse, ProviderResponse,
     ProviderSharingResponse, ProviderSharingUserInput, ProviderSharingUserResponse,
@@ -443,7 +443,7 @@ fn provider_operation_dtos_round_trip() {
 fn protocol_error_codes_are_all_registered_and_stable() {
     let mut seen = std::collections::BTreeSet::new();
 
-    for code in ProtocolErrorCode::ALL {
+    for &code in ProtocolErrorCode::ALL {
         let stable = code.as_str();
 
         assert!(
@@ -468,7 +468,7 @@ fn protocol_error_codes_are_all_registered_and_stable() {
 fn v1_error_codes_are_all_registered_and_stable() {
     let mut seen = std::collections::BTreeSet::new();
 
-    for code in prelay_protocol::V1ErrorCode::ALL {
+    for &code in prelay_protocol::V1ErrorCode::ALL {
         let stable = code.as_str();
 
         assert!(seen.insert(stable), "duplicate v1 error code: {stable}");
@@ -484,6 +484,17 @@ fn v1_error_codes_are_all_registered_and_stable() {
         prelay_protocol::V1ErrorCode::SharedQuotaExhausted.as_str(),
         "shared_quota_exhausted"
     );
+}
+
+#[test]
+fn activity_error_codes_are_all_registered_and_unique() {
+    let mut seen = std::collections::BTreeSet::new();
+
+    for &code in ActivityErrorCode::ALL {
+        assert!(seen.insert(code), "duplicate activity error code: {code}");
+    }
+
+    assert_eq!(seen.len(), ActivityErrorCode::ALL.len());
 }
 
 #[test]
