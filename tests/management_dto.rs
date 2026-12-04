@@ -13,7 +13,7 @@ use prelay_protocol::{
     CreateProviderRequest, EndpointModelInput, EndpointResponse, ProtocolErrorCode,
     ProviderAuthScheme, ProviderCapabilityOverrides, ProviderCatalogResponse, ProviderCredential,
     ProviderOperationResponse, ProviderProtocol, ProviderProtocolBaseUrl, ProviderProtocolBaseUrls,
-    ProviderQuota, ProviderQuotaMode, ProviderQuotaResponse, ProviderResponse,
+    ProviderQuota, ProviderQuotaMode, ProviderQuotaResponse, ProviderRating, ProviderResponse,
     ProviderSharingResponse, ProviderSharingUserInput, ProviderSharingUserResponse,
     ProviderUsageResponse, ProviderUsageUser, ProviderVisibility, QuotaBalance, QuotaBalancePart,
     QuotaError, QuotaErrorCode, QuotaUnit, QuotaWindow, QuotaWindowKind, RotateCredentialRequest,
@@ -111,6 +111,7 @@ fn provider_catalog_dtos_separate_model_categories_and_protocols() {
         providers: vec![CatalogProviderResponse {
             id: "gotoken".into(),
             name: "GoToken 套餐".into(),
+            rating: Some(ProviderRating::Aa),
             auth_scheme: ProviderAuthScheme::Bearer,
             base_url: "https://gotoken.cc".into(),
             protocols: vec![
@@ -149,6 +150,7 @@ fn provider_catalog_dtos_separate_model_categories_and_protocols() {
         json["providers"][0]["protocols"],
         serde_json::json!(["chat_completions", "responses", "images_generations"])
     );
+    assert_eq!(json["providers"][0]["rating"], "AA");
 }
 
 #[test]

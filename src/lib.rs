@@ -30,7 +30,7 @@ pub use providers::{
     ProviderCapabilityOverrides, ProviderCatalogResponse, ProviderCredential,
     ProviderOperationRequest, ProviderOperationResponse, ProviderProtocol, ProviderProtocolBaseUrl,
     ProviderProtocolBaseUrls, ProviderQuota, ProviderQuotaMode, ProviderQuotaResponse,
-    ProviderResponse, ProviderSharingResponse, ProviderSharingUserInput,
+    ProviderRating, ProviderResponse, ProviderSharingResponse, ProviderSharingUserInput,
     ProviderSharingUserResponse, ProviderUsageResponse, ProviderUsageUser, ProviderVisibility,
     QuotaBalance, QuotaBalancePart, QuotaError, QuotaErrorCode, QuotaUnit, QuotaWindow,
     QuotaWindowKind, ShareQuotaAccumulate, ShareQuotaRule, TestProviderProtocolRequest,

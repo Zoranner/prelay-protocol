@@ -22,6 +22,21 @@ pub enum ProviderAuthScheme {
     Bearer,
 }
 
+/// 供应商目录的可信度分级：内部选型标签，与金融信用评级无关。
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ProviderRating {
+    #[serde(rename = "AAA")]
+    Aaa,
+    #[serde(rename = "AA")]
+    Aa,
+    #[serde(rename = "A")]
+    A,
+    #[serde(rename = "B")]
+    B,
+    #[serde(rename = "C")]
+    C,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProviderProtocolBaseUrl {
     pub protocol: ProviderProtocol,
@@ -89,6 +104,8 @@ pub struct CatalogImageGenerationModelResponse {
 pub struct CatalogProviderResponse {
     pub id: String,
     pub name: String,
+    /// 目录声明的可信度分级；缺省表示未评级。
+    pub rating: Option<ProviderRating>,
     pub auth_scheme: ProviderAuthScheme,
     pub base_url: String,
     pub protocols: Vec<ProviderProtocol>,
