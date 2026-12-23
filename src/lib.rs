@@ -33,8 +33,8 @@ pub use providers::{
     ProviderRating, ProviderResponse, ProviderSharingResponse, ProviderSharingUserInput,
     ProviderSharingUserResponse, ProviderUsageResponse, ProviderUsageUser, ProviderVisibility,
     QuotaBalance, QuotaBalancePart, QuotaError, QuotaErrorCode, QuotaUnit, QuotaWindow,
-    QuotaWindowKind, ShareQuotaAccumulate, ShareQuotaRule, TestProviderProtocolRequest,
-    UpdateProviderRequest, UpdateProviderSharingRequest,
+    QuotaWindowKind, ShareOutputTokensPerSecondUpdate, ShareQuotaAccumulate, ShareQuotaRule,
+    TestProviderProtocolRequest, UpdateProviderRequest, UpdateProviderSharingRequest,
 };
 pub use stats::{
     ActivitySummary, ModelStatsSummary, ProviderStatsSummary, StatsOverview,

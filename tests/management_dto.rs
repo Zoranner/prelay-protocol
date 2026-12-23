@@ -17,8 +17,9 @@ use prelay_protocol::{
     ProviderSharingResponse, ProviderSharingUserInput, ProviderSharingUserResponse,
     ProviderUsageResponse, ProviderUsageUser, ProviderVisibility, QuotaBalance, QuotaBalancePart,
     QuotaError, QuotaErrorCode, QuotaUnit, QuotaWindow, QuotaWindowKind, RotateCredentialRequest,
-    RotateCredentialResponse, ShareQuotaAccumulate, ShareQuotaRule, TestProviderProtocolRequest,
-    UpdateProviderRequest, UpdateProviderSharingRequest,
+    RotateCredentialResponse, ShareOutputTokensPerSecondUpdate, ShareQuotaAccumulate,
+    ShareQuotaRule, TestProviderProtocolRequest, UpdateProviderRequest,
+    UpdateProviderSharingRequest,
 };
 use serde::{de::DeserializeOwned, Serialize};
 
@@ -575,6 +576,7 @@ fn provider_sharing_dtos_round_trip_quota_shares() {
             amount: 100_000_000,
             accumulate: ShareQuotaAccumulate::Week,
         }),
+        output_tokens_per_second: ShareOutputTokensPerSecondUpdate::Limited(240),
     };
     let response = ProviderSharingResponse {
         visibility: ProviderVisibility::Selected,
@@ -583,6 +585,7 @@ fn provider_sharing_dtos_round_trip_quota_shares() {
             display_name: "研发二组".into(),
         }],
         quota: None,
+        output_tokens_per_second: Some(240),
     };
 
     assert_json_round_trip(request.clone());
@@ -598,7 +601,8 @@ fn provider_sharing_dtos_round_trip_quota_shares() {
             "quota": {
                 "amount": 100000000,
                 "accumulate": "week"
-            }
+            },
+            "output_tokens_per_second": 240
         })
     );
     assert_eq!(
@@ -609,8 +613,76 @@ fn provider_sharing_dtos_round_trip_quota_shares() {
                 "identity_id": "identity-b",
                 "display_name": "研发二组"
             }],
-            "quota": null
+            "quota": null,
+            "output_tokens_per_second": 240
         })
+    );
+}
+
+#[test]
+fn provider_sharing_output_rate_preserves_clears_and_sets() {
+    let base = serde_json::json!({
+        "visibility": "all",
+        "users": [],
+        "quota": null
+    });
+
+    let unchanged: UpdateProviderSharingRequest =
+        serde_json::from_value(base.clone()).expect("missing speed is valid");
+    assert_eq!(
+        unchanged.output_tokens_per_second,
+        ShareOutputTokensPerSecondUpdate::Unchanged
+    );
+    assert_eq!(serde_json::to_value(unchanged).unwrap(), base);
+
+    for value in [serde_json::Value::Null, serde_json::json!(0)] {
+        let mut payload = base.clone();
+        payload["output_tokens_per_second"] = value;
+        let cleared: UpdateProviderSharingRequest =
+            serde_json::from_value(payload).expect("null and zero clear the speed");
+        assert_eq!(
+            cleared.output_tokens_per_second,
+            ShareOutputTokensPerSecondUpdate::Unlimited
+        );
+        assert_eq!(
+            serde_json::to_value(cleared).unwrap()["output_tokens_per_second"],
+            serde_json::Value::Null
+        );
+    }
+
+    let mut payload = base.clone();
+    payload["output_tokens_per_second"] = serde_json::json!(240);
+    let limited: UpdateProviderSharingRequest =
+        serde_json::from_value(payload).expect("a positive rate is valid");
+    assert_eq!(
+        limited.output_tokens_per_second,
+        ShareOutputTokensPerSecondUpdate::Limited(240)
+    );
+    assert_eq!(
+        serde_json::to_value(limited).unwrap()["output_tokens_per_second"],
+        serde_json::json!(240)
+    );
+
+    for value in [serde_json::json!(-1), serde_json::json!(1.5)] {
+        let mut payload = base.clone();
+        payload["output_tokens_per_second"] = value;
+        assert!(serde_json::from_value::<UpdateProviderSharingRequest>(payload).is_err());
+    }
+}
+
+#[test]
+fn provider_sharing_response_represents_unlimited_output_rate_as_null() {
+    let response = ProviderSharingResponse {
+        visibility: ProviderVisibility::Private,
+        users: Vec::new(),
+        quota: None,
+        output_tokens_per_second: None,
+    };
+
+    assert_json_round_trip(response.clone());
+    assert_eq!(
+        serde_json::to_value(response).unwrap()["output_tokens_per_second"],
+        serde_json::Value::Null
     );
 }
 
@@ -620,6 +692,7 @@ fn provider_sharing_accepts_all_visibility_with_empty_users() {
         visibility: ProviderVisibility::All,
         users: Vec::new(),
         quota: None,
+        output_tokens_per_second: ShareOutputTokensPerSecondUpdate::Unchanged,
     };
 
     assert_json_round_trip(request.clone());

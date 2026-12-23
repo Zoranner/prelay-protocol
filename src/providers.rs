@@ -1,4 +1,4 @@
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -241,6 +241,49 @@ pub struct ProviderSharingUserResponse {
     pub display_name: String,
 }
 
+/// 共享输出速度的更新值。
+///
+/// JSON 中字段缺省表示保持原值；`null` 或 `0` 表示不限速；正整数表示
+/// 每秒输出 token 上限。该类型只用于更新请求，响应使用 `Option<u32>`。
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ShareOutputTokensPerSecondUpdate {
+    #[default]
+    Unchanged,
+    Unlimited,
+    Limited(u32),
+}
+
+impl ShareOutputTokensPerSecondUpdate {
+    fn is_unchanged(&self) -> bool {
+        matches!(self, Self::Unchanged)
+    }
+}
+
+impl Serialize for ShareOutputTokensPerSecondUpdate {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        match self {
+            Self::Unchanged | Self::Unlimited | Self::Limited(0) => serializer.serialize_none(),
+            Self::Limited(limit) => serializer.serialize_u32(*limit),
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for ShareOutputTokensPerSecondUpdate {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let limit = Option::<u32>::deserialize(deserializer)?;
+        Ok(match limit {
+            None | Some(0) => Self::Unlimited,
+            Some(limit) => Self::Limited(limit),
+        })
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct ProviderSharingResponse {
     pub visibility: ProviderVisibility,
@@ -248,6 +291,8 @@ pub struct ProviderSharingResponse {
     pub users: Vec<ProviderSharingUserResponse>,
     /// 共享额度规则，对所有被共享用户生效；为空表示不限额。
     pub quota: Option<ShareQuotaRule>,
+    /// 共享输出速度上限，对非所有者生效；为空表示不限速。
+    pub output_tokens_per_second: Option<u32>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -255,6 +300,12 @@ pub struct UpdateProviderSharingRequest {
     pub visibility: ProviderVisibility,
     pub users: Vec<ProviderSharingUserInput>,
     pub quota: Option<ShareQuotaRule>,
+    /// 字段缺省保持原值，`null` 或 `0` 清除，正整数设置。
+    #[serde(
+        default,
+        skip_serializing_if = "ShareOutputTokensPerSecondUpdate::is_unchanged"
+    )]
+    pub output_tokens_per_second: ShareOutputTokensPerSecondUpdate,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, Hash)]
