@@ -46,6 +46,8 @@ pub struct ProviderProtocolBaseUrl {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CatalogLanguageModelResponse {
     pub id: String,
+    /// 模型厂商的稳定标识，例如 openai、deepseek；缺省表示未声明。
+    pub vendor_id: Option<String>,
     pub display_name: String,
     pub description: Option<String>,
     pub reasoning_efforts: Option<Vec<String>>,
@@ -84,6 +86,8 @@ pub struct CatalogTruncationPolicyResponse {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct CatalogImageGenerationModelResponse {
     pub id: String,
+    /// 模型厂商的稳定标识，例如 openai、deepseek；缺省表示未声明。
+    pub vendor_id: Option<String>,
     pub display_name: String,
     pub description: Option<String>,
     pub input_modalities: Option<Vec<String>>,

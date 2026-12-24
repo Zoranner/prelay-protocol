@@ -65,6 +65,7 @@ fn provider_catalog_dtos_separate_model_categories_and_protocols() {
     let catalog = ProviderCatalogResponse {
         language_models: vec![CatalogLanguageModelResponse {
             id: "gpt-5".into(),
+            vendor_id: Some("openai".into()),
             display_name: "GPT-5".into(),
             description: Some("Reasoning model".into()),
             reasoning_efforts: Some(vec!["low".into(), "high".into()]),
@@ -94,6 +95,7 @@ fn provider_catalog_dtos_separate_model_categories_and_protocols() {
         }],
         image_generation_models: vec![CatalogImageGenerationModelResponse {
             id: "gpt-image-1".into(),
+            vendor_id: Some("openai".into()),
             display_name: "GPT Image 1".into(),
             description: None,
             input_modalities: Some(vec!["text".into()]),
@@ -133,12 +135,14 @@ fn provider_catalog_dtos_separate_model_categories_and_protocols() {
     assert_json_round_trip(catalog.clone());
     let json = serde_json::to_value(catalog).unwrap();
     assert_eq!(json["language_models"][0]["id"], "gpt-5");
+    assert_eq!(json["language_models"][0]["vendor_id"], "openai");
     assert_eq!(json["language_models"][0]["display_name"], "GPT-5");
     assert_eq!(
         json["language_models"][0]["reasoning_efforts"],
         serde_json::json!(["low", "high"])
     );
     assert_eq!(json["image_generation_models"][0]["id"], "gpt-image-1");
+    assert_eq!(json["image_generation_models"][0]["vendor_id"], "openai");
     assert_eq!(
         json["image_generation_models"][0]["display_name"],
         "GPT Image 1"
